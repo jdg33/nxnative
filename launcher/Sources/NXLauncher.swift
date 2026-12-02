@@ -162,7 +162,17 @@ final class Builder {
         gameName = URL(fileURLWithPath: input).deletingPathExtension().lastPathComponent
         buffer = Data(); stderrTail = Data(); outPath = nil
 
-        var args = [input, "--platform", "mac-app", "--progress", "json"]
+        // The script takes a single file only for a .nup; .nsp/.xci/.nsz/.xcz games are read from their folder,
+        // with any updates and DLC beside them.
+        var source = input
+        let u = URL(fileURLWithPath: input)
+        var isDir: ObjCBool = false
+        if FileManager.default.fileExists(atPath: input, isDirectory: &isDir), !isDir.boolValue,
+           ["nsp", "xci", "nsz", "xcz"].contains(u.pathExtension.lowercased()) {
+            source = u.deletingLastPathComponent().path
+        }
+
+        var args = [source, "--platform", "mac-app", "--progress", "json"]
         if !keys.isEmpty { args += ["-k", keys] }
         if !appName.isEmpty { args += ["--app-name", appName] }
 
