@@ -13,3 +13,4 @@ dm/games/*/cb_extent.tsv
 /coverage.json
 # Switch keys: never commit
 *.keys
+launcher/.build/
